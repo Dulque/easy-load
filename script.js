@@ -6,88 +6,70 @@
   const MOVE_PROFILES = {
     "1bhk": {
       label: "1 BHK Home / Flat",
-      min: 3500,
-      max: 5500,
       crew: "2–3 Uniformed Movers",
       scope: "Door-to-Door Complete",
       time: "2–4 Hours (Local)"
     },
     "2bhk": {
       label: "2 BHK Home / Flat",
-      min: 4500,
-      max: 7500,
       crew: "3–4 Uniformed Movers",
       scope: "Door-to-Door Complete",
       time: "3–5 Hours (Local)"
     },
     "3bhk": {
       label: "3+ BHK / Independent Villa",
-      min: 7500,
-      max: 12500,
       crew: "4–6 Uniformed Movers",
       scope: "Full Villa Relocation",
       time: "5–8 Hours (Local)"
     },
     "shop": {
       label: "Shop / Office Relocation",
-      min: 5000,
-      max: 11000,
       crew: "3–5 Uniformed Movers",
       scope: "Commercial Shifting",
       time: "3–6 Hours (24/7 Slot)"
     },
     "manpower": {
       label: "Manpower Only (Loading / Unloading)",
-      min: 1800,
-      max: 3500,
       crew: "2–4 Uniformed Specialists",
       scope: "On-Site Manpower Only",
       time: "2–4 Hours"
     },
     "mini": {
       label: "Mini Load / Few Items",
-      min: 1800,
-      max: 3800,
       crew: "2 Uniformed Movers",
       scope: "Express Small Move",
       time: "1.5–3 Hours (Local)"
     }
   };
 
-  const ROUTE_SURCHARGE = {
-    local: { label: "Kozhikode City (Local)", addMin: 0, addMax: 0, timeline: null },
-    kerala: { label: "Across Kerala (Kochi / Thrissur / TVM / Kannur)", addMin: 4500, addMax: 9500, timeline: "Same-Day / Overnight" },
-    karnataka: { label: "Karnataka (Bengaluru / Mysuru / Mangaluru)", addMin: 9500, addMax: 16500, timeline: "1–2 Days Direct" },
-    tamilnadu: { label: "Tamil Nadu (Chennai / Coimbatore / Madurai)", addMin: 9000, addMax: 16000, timeline: "1–2 Days Direct" },
-    hyderabad: { label: "Telangana & AP (Hyderabad / Vijayawada)", addMin: 16000, addMax: 26000, timeline: "2–3 Days Direct" }
+  const ROUTE_CORRIDORS = {
+    local: { label: "Kozhikode City (Local)", timeline: null },
+    kerala: { label: "Across Kerala (Kochi / Thrissur / TVM / Kannur)", timeline: "Same-Day / Overnight" },
+    karnataka: { label: "Karnataka (Bengaluru / Mysuru / Mangaluru)", timeline: "1–2 Days Direct" },
+    tamilnadu: { label: "Tamil Nadu (Chennai / Coimbatore / Madurai)", timeline: "1–2 Days Direct" },
+    hyderabad: { label: "Telangana & AP (Hyderabad / Vijayawada)", timeline: "2–3 Days Direct" }
   };
 
-  const FLOOR_ADDON = {
-    ground: { label: "Ground Floor / Lift Available", addMin: 0, addMax: 0 },
-    low: { label: "1st–2nd Floor (Stairs Only)", addMin: 500, addMax: 1000 },
-    high: { label: "3rd+ Floor (Stairs Only)", addMin: 1200, addMax: 2200 }
+  const FLOOR_ACCESS = {
+    ground: { label: "Ground Floor / Lift Available" },
+    low: { label: "1st–2nd Floor (Stairs Only)" },
+    high: { label: "3rd+ Floor (Stairs Only)" }
   };
 
   const PACKING_TIERS = {
     standard: {
       label: "Standard Safe Packing (Wrap & Boxes)",
-      materials: "Cartons, Stretch Film & Tape",
-      factor: 1
+      materials: "Cartons, Stretch Film & Tape"
     },
     premium: {
       label: "5-Layer Foam & Bubble Wrap",
-      materials: "Bubble Wrap, Foam, Cartons & Film",
-      factor: 1.22
+      materials: "Bubble Wrap, Foam, Cartons & Film"
     },
     labor: {
       label: "Pre-Packed (Moving Only)",
-      materials: "Customer Pre-Packed",
-      factor: 0.82
+      materials: "Customer Pre-Packed"
     }
   };
-
-  const formatINR = (num) =>
-    "₹" + (Math.round(num / 100) * 100).toLocaleString("en-IN");
 
   const header = document.getElementById("siteHeader");
   const mobileMenuBtn = document.getElementById("mobileMenuBtn");
@@ -103,7 +85,7 @@
   const customerNameEl = document.getElementById("customerName");
   const customerPhoneEl = document.getElementById("customerPhone");
 
-  const estimateRangeEl = document.getElementById("estimateRange");
+  const summaryServiceTitleEl = document.getElementById("summaryServiceTitle");
   const specCrewEl = document.getElementById("specCrew");
   const specPackingEl = document.getElementById("specPacking");
   const specScopeEl = document.getElementById("specScope");
@@ -148,7 +130,7 @@
     document.querySelectorAll("#moveTypeCards .opt-card").forEach((card) => {
       card.classList.toggle("active", card.dataset.value === value);
     });
-    computeEstimate();
+    updateMoveSummary();
   }
 
   function bindSegmentedGroup(groupId, inputEl) {
@@ -159,7 +141,7 @@
         inputEl.value = btn.dataset.value;
         group.querySelectorAll(".seg-btn").forEach((b) => b.classList.remove("active"));
         btn.classList.add("active");
-        computeEstimate();
+        updateMoveSummary();
       });
     });
   }
@@ -172,7 +154,7 @@
   bindSegmentedGroup("packingTierGroup", packingTierEl);
 
   if (routeTypeEl) {
-    routeTypeEl.addEventListener("change", computeEstimate);
+    routeTypeEl.addEventListener("change", updateMoveSummary);
   }
 
   document.querySelectorAll("[data-select-service]").forEach((btn) => {
@@ -183,32 +165,25 @@
     });
   });
 
-  function computeEstimate() {
+  function updateMoveSummary() {
     const move = MOVE_PROFILES[moveTypeEl.value] || MOVE_PROFILES["2bhk"];
-    const route = ROUTE_SURCHARGE[routeTypeEl.value] || ROUTE_SURCHARGE.local;
-    const floor = FLOOR_ADDON[floorAccessEl.value] || FLOOR_ADDON.ground;
+    const route = ROUTE_CORRIDORS[routeTypeEl.value] || ROUTE_CORRIDORS.local;
+    const floor = FLOOR_ACCESS[floorAccessEl.value] || FLOOR_ACCESS.ground;
     const pack = PACKING_TIERS[packingTierEl.value] || PACKING_TIERS.standard;
 
     const isManpowerOnly = moveTypeEl.value === "manpower";
-    const routeMin = isManpowerOnly ? 0 : route.addMin;
-    const routeMax = isManpowerOnly ? 0 : route.addMax;
 
-    const low = (move.min + routeMin + floor.addMin) * pack.factor;
-    const high = (move.max + routeMax + floor.addMax) * pack.factor;
-
-    const formattedRange = `${formatINR(low)} – ${formatINR(high)}`;
-
-    estimateRangeEl.textContent = formattedRange;
+    summaryServiceTitleEl.textContent = move.label;
     specCrewEl.textContent = move.crew;
     specPackingEl.textContent = isManpowerOnly ? "Crew Support Only" : pack.materials;
     specScopeEl.textContent = isManpowerOnly ? move.scope : route.label.split("(")[0].trim();
     specTimeEl.textContent = !isManpowerOnly && route.timeline ? route.timeline : move.time;
 
-    return { move, route, floor, pack, formattedRange };
+    return { move, route, floor, pack };
   }
 
   function buildWhatsAppMessage() {
-    const { move, route, floor, pack, formattedRange } = computeEstimate();
+    const { move, route, floor, pack } = updateMoveSummary();
     const pickup = pickupAreaEl.value.trim() || "Kozhikode";
     const drop = dropAreaEl.value.trim() || "To be confirmed";
     const dateVal = moveDateEl.value || "Flexible";
@@ -217,7 +192,7 @@
 
     return [
       "Hello Easy Load Packers & Movers,",
-      "I would like to request a moving quote:",
+      "I would like to request a quote for my move:",
       `• Service: ${move.label}`,
       `• Corridor: ${route.label}`,
       `• Pickup: ${pickup}`,
@@ -225,7 +200,6 @@
       `• Floor/Lift: ${floor.label}`,
       `• Packing: ${pack.label}`,
       `• Preferred Date: ${dateVal}`,
-      `• Indicative Estimate: ${formattedRange}`,
       `• Name: ${name}`,
       `• Contact: ${phone}`
     ].join("\n");
@@ -236,7 +210,7 @@
       e.preventDefault();
       const message = buildWhatsAppMessage();
       const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
-      formFeedback.textContent = "Opening WhatsApp with your Easy Load quote details...";
+      formFeedback.textContent = "Opening WhatsApp with your Easy Load move details...";
       window.open(url, "_blank", "noopener,noreferrer");
     });
   }
@@ -248,7 +222,7 @@
         await navigator.clipboard.writeText(text);
         copyQuoteBtn.textContent = "Copied! Ready to Paste";
         setTimeout(() => {
-          copyQuoteBtn.textContent = "Copy Quote Summary";
+          copyQuoteBtn.textContent = "Copy Move Details";
         }, 2200);
       } catch {
         formFeedback.textContent = "Use 'Send Custom Quote via WhatsApp' to send directly.";
@@ -306,5 +280,5 @@
     revealEls.forEach((el) => el.classList.add("is-visible"));
   }
 
-  computeEstimate();
+  updateMoveSummary();
 })();
