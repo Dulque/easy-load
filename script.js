@@ -8,58 +8,58 @@
       label: "1 BHK Home / Flat",
       min: 3500,
       max: 5500,
-      crew: "2–3 Trained Movers",
-      vehicle: "Mahindra Closed Carrier / Pickup",
-      time: "2–4 Hours"
+      crew: "2–3 Uniformed Movers",
+      scope: "Door-to-Door Complete",
+      time: "2–4 Hours (Local)"
     },
     "2bhk": {
       label: "2 BHK Home / Flat",
       min: 4500,
       max: 7500,
-      crew: "3–4 Trained Movers",
-      vehicle: "Mahindra Closed Carrier",
-      time: "3–5 Hours"
+      crew: "3–4 Uniformed Movers",
+      scope: "Door-to-Door Complete",
+      time: "3–5 Hours (Local)"
     },
     "3bhk": {
       label: "3+ BHK / Independent Villa",
       min: 7500,
       max: 12500,
-      crew: "4–6 Trained Movers",
-      vehicle: "14ft–17ft Closed Carrier",
-      time: "5–8 Hours"
+      crew: "4–6 Uniformed Movers",
+      scope: "Full Villa Relocation",
+      time: "5–8 Hours (Local)"
     },
     "shop": {
       label: "Shop / Office Relocation",
       min: 5000,
       max: 11000,
-      crew: "3–5 Commercial Movers",
-      vehicle: "Dedicated Commercial Carrier",
-      time: "3–6 Hours"
+      crew: "3–5 Uniformed Movers",
+      scope: "Commercial Shifting",
+      time: "3–6 Hours (24/7 Slot)"
     },
     "manpower": {
       label: "Manpower Only (Loading / Unloading)",
       min: 1800,
       max: 3500,
-      crew: "2–4 Loading Specialists",
-      vehicle: "Crew Only (No Vehicle)",
+      crew: "2–4 Uniformed Specialists",
+      scope: "On-Site Manpower Only",
       time: "2–4 Hours"
     },
     "mini": {
-      label: "Mini Load / Single Items / Bike",
+      label: "Mini Load / Few Items",
       min: 1800,
       max: 3800,
-      crew: "2 Trained Movers",
-      vehicle: "Compact Carrier",
-      time: "1.5–3 Hours"
+      crew: "2 Uniformed Movers",
+      scope: "Express Small Move",
+      time: "1.5–3 Hours (Local)"
     }
   };
 
   const ROUTE_SURCHARGE = {
-    local: { label: "Within Kozhikode City (Up to 15 km)", addMin: 0, addMax: 0 },
-    district: { label: "Kozhikode District (15–50 km)", addMin: 1200, addMax: 2400 },
-    malabar: { label: "Malabar (Malappuram / Wayanad / Kannur)", addMin: 3000, addMax: 5500 },
-    central: { label: "Central Kerala (Thrissur / Kochi / Palakkad)", addMin: 6500, addMax: 11000 },
-    south: { label: "South Kerala (Kottayam / Kollam / Trivandrum)", addMin: 11000, addMax: 17500 }
+    local: { label: "Kozhikode City (Local)", addMin: 0, addMax: 0, timeline: null },
+    kerala: { label: "Across Kerala (Kochi / Thrissur / TVM / Kannur)", addMin: 4500, addMax: 9500, timeline: "Same-Day / Overnight" },
+    karnataka: { label: "Karnataka (Bengaluru / Mysuru / Mangaluru)", addMin: 9500, addMax: 16500, timeline: "1–2 Days Direct" },
+    tamilnadu: { label: "Tamil Nadu (Chennai / Coimbatore / Madurai)", addMin: 9000, addMax: 16000, timeline: "1–2 Days Direct" },
+    hyderabad: { label: "Telangana & AP (Hyderabad / Vijayawada)", addMin: 16000, addMax: 26000, timeline: "2–3 Days Direct" }
   };
 
   const FLOOR_ADDON = {
@@ -80,7 +80,7 @@
       factor: 1.22
     },
     labor: {
-      label: "Pre-Packed (Loading & Transport Only)",
+      label: "Pre-Packed (Moving Only)",
       materials: "Customer Pre-Packed",
       factor: 0.82
     }
@@ -105,19 +105,17 @@
 
   const estimateRangeEl = document.getElementById("estimateRange");
   const specCrewEl = document.getElementById("specCrew");
-  const specVehicleEl = document.getElementById("specVehicle");
   const specPackingEl = document.getElementById("specPacking");
+  const specScopeEl = document.getElementById("specScope");
   const specTimeEl = document.getElementById("specTime");
   const quoteForm = document.getElementById("quoteForm");
   const formFeedback = document.getElementById("formFeedback");
   const copyQuoteBtn = document.getElementById("copyQuoteBtn");
 
-  // Header scroll state
   window.addEventListener("scroll", () => {
     header.classList.toggle("scrolled", window.scrollY > 12);
   });
 
-  // Mobile menu
   if (mobileMenuBtn && mobileNav) {
     mobileMenuBtn.addEventListener("click", () => {
       const expanded = mobileMenuBtn.getAttribute("aria-expanded") === "true";
@@ -133,14 +131,12 @@
     });
   }
 
-  // Default move date to tomorrow
   if (moveDateEl) {
     const tomorrow = new Date();
     tomorrow.setDate(tomorrow.getDate() + 1);
     moveDateEl.value = tomorrow.toISOString().split("T")[0];
   }
 
-  // Footer year
   const yearNow = document.getElementById("yearNow");
   if (yearNow) {
     yearNow.textContent = String(new Date().getFullYear());
@@ -179,7 +175,6 @@
     routeTypeEl.addEventListener("change", computeEstimate);
   }
 
-  // Bento card quick-select buttons
   document.querySelectorAll("[data-select-service]").forEach((btn) => {
     btn.addEventListener("click", () => {
       const target = btn.getAttribute("data-select-service");
@@ -194,8 +189,9 @@
     const floor = FLOOR_ADDON[floorAccessEl.value] || FLOOR_ADDON.ground;
     const pack = PACKING_TIERS[packingTierEl.value] || PACKING_TIERS.standard;
 
-    const routeMin = moveTypeEl.value === "manpower" ? 0 : route.addMin;
-    const routeMax = moveTypeEl.value === "manpower" ? 0 : route.addMax;
+    const isManpowerOnly = moveTypeEl.value === "manpower";
+    const routeMin = isManpowerOnly ? 0 : route.addMin;
+    const routeMax = isManpowerOnly ? 0 : route.addMax;
 
     const low = (move.min + routeMin + floor.addMin) * pack.factor;
     const high = (move.max + routeMax + floor.addMax) * pack.factor;
@@ -204,9 +200,9 @@
 
     estimateRangeEl.textContent = formattedRange;
     specCrewEl.textContent = move.crew;
-    specVehicleEl.textContent = move.vehicle;
-    specPackingEl.textContent = moveTypeEl.value === "manpower" ? "Crew Support Only" : pack.materials;
-    specTimeEl.textContent = move.time;
+    specPackingEl.textContent = isManpowerOnly ? "Crew Support Only" : pack.materials;
+    specScopeEl.textContent = isManpowerOnly ? move.scope : route.label.split("(")[0].trim();
+    specTimeEl.textContent = !isManpowerOnly && route.timeline ? route.timeline : move.time;
 
     return { move, route, floor, pack, formattedRange };
   }
@@ -223,7 +219,7 @@
       "Hello Easy Load Packers & Movers,",
       "I would like to request a moving quote:",
       `• Service: ${move.label}`,
-      `• Route: ${route.label}`,
+      `• Corridor: ${route.label}`,
       `• Pickup: ${pickup}`,
       `• Drop: ${drop}`,
       `• Floor/Lift: ${floor.label}`,
@@ -260,7 +256,6 @@
     });
   }
 
-  // Corridor tabs (Kozhikode vs All-Kerala)
   document.querySelectorAll(".corridor-tab").forEach((tab) => {
     tab.addEventListener("click", () => {
       const target = tab.dataset.tab;
@@ -277,7 +272,6 @@
     });
   });
 
-  // FAQ Accordion
   const faqItems = document.querySelectorAll(".faq-item");
   faqItems.forEach((item) => {
     const btn = item.querySelector(".faq-question");
@@ -294,7 +288,6 @@
     });
   });
 
-  // Scroll Reveal Observer
   const revealEls = document.querySelectorAll("[data-reveal]");
   if ("IntersectionObserver" in window) {
     const observer = new IntersectionObserver(
@@ -306,7 +299,7 @@
           }
         });
       },
-      { threshold: 0.12, rootMargin: "0px 0px -30px 0px" }
+      { threshold: 0.1, rootMargin: "0px 0px -20px 0px" }
     );
     revealEls.forEach((el) => observer.observe(el));
   } else {
