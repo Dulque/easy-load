@@ -4,71 +4,32 @@
   const WHATSAPP_NUMBER = "918089032178";
 
   const MOVE_PROFILES = {
-    "1bhk": {
-      label: "1 BHK Home / Flat",
-      crew: "2–3 Uniformed Movers",
-      scope: "Door-to-Door Complete",
-      time: "2–4 Hours (Local)"
-    },
-    "2bhk": {
-      label: "2 BHK Home / Flat",
-      crew: "3–4 Uniformed Movers",
-      scope: "Door-to-Door Complete",
-      time: "3–5 Hours (Local)"
-    },
-    "3bhk": {
-      label: "3+ BHK / Independent Villa",
-      crew: "4–6 Uniformed Movers",
-      scope: "Full Villa Relocation",
-      time: "5–8 Hours (Local)"
-    },
-    "shop": {
-      label: "Shop / Office Relocation",
-      crew: "3–5 Uniformed Movers",
-      scope: "Commercial Shifting",
-      time: "3–6 Hours (24/7 Slot)"
-    },
-    "manpower": {
-      label: "Manpower Only (Loading / Unloading)",
-      crew: "2–4 Uniformed Specialists",
-      scope: "On-Site Manpower Only",
-      time: "2–4 Hours"
-    },
-    "mini": {
-      label: "Mini Load / Few Items",
-      crew: "2 Uniformed Movers",
-      scope: "Express Small Move",
-      time: "1.5–3 Hours (Local)"
-    }
+    "1bhk": "1 BHK Home / Flat",
+    "2bhk": "2 BHK Home / Flat",
+    "3bhk": "3+ BHK / Independent Villa",
+    "shop": "Shop / Office Relocation",
+    "manpower": "Manpower Only (Loading / Unloading)",
+    "mini": "Mini Load / Few Items"
   };
 
   const ROUTE_CORRIDORS = {
-    local: { label: "Kozhikode City (Local)", timeline: null },
-    kerala: { label: "Across Kerala (Kochi / Thrissur / TVM / Kannur)", timeline: "Same-Day / Overnight" },
-    karnataka: { label: "Karnataka (Bengaluru / Mysuru / Mangaluru)", timeline: "1–2 Days Direct" },
-    tamilnadu: { label: "Tamil Nadu (Chennai / Coimbatore / Madurai)", timeline: "1–2 Days Direct" },
-    hyderabad: { label: "Telangana & AP (Hyderabad / Vijayawada)", timeline: "2–3 Days Direct" }
+    local: "Kozhikode City (Local)",
+    kerala: "Across Kerala (Kochi / Thrissur / TVM / Kannur)",
+    karnataka: "Karnataka (Bengaluru / Mysuru / Mangaluru)",
+    tamilnadu: "Tamil Nadu (Chennai / Coimbatore / Madurai)",
+    hyderabad: "Telangana & AP (Hyderabad / Vijayawada)"
   };
 
   const FLOOR_ACCESS = {
-    ground: { label: "Ground Floor / Lift Available" },
-    low: { label: "1st–2nd Floor (Stairs Only)" },
-    high: { label: "3rd+ Floor (Stairs Only)" }
+    ground: "Ground Floor / Lift Available",
+    low: "1st–2nd Floor (Stairs Only)",
+    high: "3rd+ Floor (Stairs Only)"
   };
 
   const PACKING_TIERS = {
-    standard: {
-      label: "Standard Safe Packing (Wrap & Boxes)",
-      materials: "Cartons, Stretch Film & Tape"
-    },
-    premium: {
-      label: "5-Layer Foam & Bubble Wrap",
-      materials: "Bubble Wrap, Foam, Cartons & Film"
-    },
-    labor: {
-      label: "Pre-Packed (Moving Only)",
-      materials: "Customer Pre-Packed"
-    }
+    standard: "Standard Safe Packing (Wrap & Boxes)",
+    premium: "5-Layer Foam & Bubble Wrap",
+    labor: "Pre-Packed (Moving Only)"
   };
 
   const header = document.getElementById("siteHeader");
@@ -85,14 +46,8 @@
   const customerNameEl = document.getElementById("customerName");
   const customerPhoneEl = document.getElementById("customerPhone");
 
-  const summaryServiceTitleEl = document.getElementById("summaryServiceTitle");
-  const specCrewEl = document.getElementById("specCrew");
-  const specPackingEl = document.getElementById("specPacking");
-  const specScopeEl = document.getElementById("specScope");
-  const specTimeEl = document.getElementById("specTime");
   const quoteForm = document.getElementById("quoteForm");
   const formFeedback = document.getElementById("formFeedback");
-  const copyQuoteBtn = document.getElementById("copyQuoteBtn");
 
   window.addEventListener("scroll", () => {
     header.classList.toggle("scrolled", window.scrollY > 12);
@@ -130,7 +85,6 @@
     document.querySelectorAll("#moveTypeCards .opt-card").forEach((card) => {
       card.classList.toggle("active", card.dataset.value === value);
     });
-    updateMoveSummary();
   }
 
   function bindSegmentedGroup(groupId, inputEl) {
@@ -141,7 +95,6 @@
         inputEl.value = btn.dataset.value;
         group.querySelectorAll(".seg-btn").forEach((b) => b.classList.remove("active"));
         btn.classList.add("active");
-        updateMoveSummary();
       });
     });
   }
@@ -153,10 +106,6 @@
   bindSegmentedGroup("floorAccessGroup", floorAccessEl);
   bindSegmentedGroup("packingTierGroup", packingTierEl);
 
-  if (routeTypeEl) {
-    routeTypeEl.addEventListener("change", updateMoveSummary);
-  }
-
   document.querySelectorAll("[data-select-service]").forEach((btn) => {
     btn.addEventListener("click", () => {
       const target = btn.getAttribute("data-select-service");
@@ -165,25 +114,12 @@
     });
   });
 
-  function updateMoveSummary() {
-    const move = MOVE_PROFILES[moveTypeEl.value] || MOVE_PROFILES["2bhk"];
-    const route = ROUTE_CORRIDORS[routeTypeEl.value] || ROUTE_CORRIDORS.local;
-    const floor = FLOOR_ACCESS[floorAccessEl.value] || FLOOR_ACCESS.ground;
-    const pack = PACKING_TIERS[packingTierEl.value] || PACKING_TIERS.standard;
-
-    const isManpowerOnly = moveTypeEl.value === "manpower";
-
-    summaryServiceTitleEl.textContent = move.label;
-    specCrewEl.textContent = move.crew;
-    specPackingEl.textContent = isManpowerOnly ? "Crew Support Only" : pack.materials;
-    specScopeEl.textContent = isManpowerOnly ? move.scope : route.label.split("(")[0].trim();
-    specTimeEl.textContent = !isManpowerOnly && route.timeline ? route.timeline : move.time;
-
-    return { move, route, floor, pack };
-  }
-
   function buildWhatsAppMessage() {
-    const { move, route, floor, pack } = updateMoveSummary();
+    const service = MOVE_PROFILES[moveTypeEl.value] || MOVE_PROFILES["2bhk"];
+    const corridor = ROUTE_CORRIDORS[routeTypeEl.value] || ROUTE_CORRIDORS.local;
+    const floor = FLOOR_ACCESS[floorAccessEl.value] || FLOOR_ACCESS.ground;
+    const packing = PACKING_TIERS[packingTierEl.value] || PACKING_TIERS.standard;
+
     const pickup = pickupAreaEl.value.trim() || "Kozhikode";
     const drop = dropAreaEl.value.trim() || "To be confirmed";
     const dateVal = moveDateEl.value || "Flexible";
@@ -193,12 +129,12 @@
     return [
       "Hello Easy Load Packers & Movers,",
       "I would like to request a quote for my move:",
-      `• Service: ${move.label}`,
-      `• Corridor: ${route.label}`,
+      `• Service: ${service}`,
+      `• Corridor: ${corridor}`,
       `• Pickup: ${pickup}`,
       `• Drop: ${drop}`,
-      `• Floor/Lift: ${floor.label}`,
-      `• Packing: ${pack.label}`,
+      `• Floor/Lift: ${floor}`,
+      `• Packing: ${packing}`,
       `• Preferred Date: ${dateVal}`,
       `• Name: ${name}`,
       `• Contact: ${phone}`
@@ -212,21 +148,6 @@
       const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
       formFeedback.textContent = "Opening WhatsApp with your Easy Load move details...";
       window.open(url, "_blank", "noopener,noreferrer");
-    });
-  }
-
-  if (copyQuoteBtn) {
-    copyQuoteBtn.addEventListener("click", async () => {
-      const text = buildWhatsAppMessage();
-      try {
-        await navigator.clipboard.writeText(text);
-        copyQuoteBtn.textContent = "Copied! Ready to Paste";
-        setTimeout(() => {
-          copyQuoteBtn.textContent = "Copy Move Details";
-        }, 2200);
-      } catch {
-        formFeedback.textContent = "Use 'Send Custom Quote via WhatsApp' to send directly.";
-      }
     });
   }
 
@@ -279,6 +200,4 @@
   } else {
     revealEls.forEach((el) => el.classList.add("is-visible"));
   }
-
-  updateMoveSummary();
 })();

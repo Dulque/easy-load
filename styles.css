@@ -855,12 +855,16 @@ html.js-ready [data-reveal].is-visible {
   color: var(--muted);
 }
 
-/* Quote Studio */
+/* Quote Request Form */
 .studio-layout {
+  max-width: 900px;
+  margin-inline: auto;
+}
+
+.studio-submit-buttons {
   display: grid;
-  grid-template-columns: 1.22fr 0.78fr;
-  gap: 1.75rem;
-  align-items: start;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 0.75rem;
 }
 
 .studio-configurator {
@@ -1020,104 +1024,6 @@ html.js-ready [data-reveal].is-visible {
   font-weight: 600;
   color: var(--emerald-deep);
   min-height: 1.2em;
-}
-
-/* Obsidian Dispatch Ticket */
-.dispatch-ticket {
-  position: sticky;
-  top: 90px;
-  background: var(--obsidian);
-  color: #ffffff;
-  border-radius: var(--radius-lg);
-  padding: 1.85rem;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow: var(--shadow-lift);
-}
-
-.ticket-top-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 1rem;
-}
-
-.ticket-badge {
-  font-family: "JetBrains Mono", monospace;
-  font-size: 0.68rem;
-  letter-spacing: 0.12em;
-  color: #86efac;
-  background: rgba(34, 197, 94, 0.14);
-  padding: 0.25rem 0.6rem;
-  border-radius: 999px;
-}
-
-.ticket-live {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  font-size: 0.78rem;
-  color: #cbd5e1;
-}
-
-.ticket-kicker {
-  font-size: 0.86rem;
-  color: #94a3b8;
-}
-
-.ticket-plan-title {
-  font-family: "Bricolage Grotesque", sans-serif;
-  font-size: 1.75rem;
-  font-weight: 800;
-  color: #ffffff;
-  margin: 0.3rem 0 0.45rem;
-}
-
-.ticket-disclaimer {
-  font-size: 0.78rem;
-  color: #94a3b8;
-}
-
-.ticket-divider {
-  border-top: 1px dashed rgba(255, 255, 255, 0.2);
-  margin: 1.3rem 0;
-}
-
-.ticket-specs {
-  display: grid;
-  gap: 0.75rem;
-  margin-bottom: 1.3rem;
-}
-
-.t-row {
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-  font-size: 0.88rem;
-}
-
-.t-row span {
-  color: #94a3b8;
-}
-
-.t-row strong {
-  color: #ffffff;
-  text-align: right;
-}
-
-.ticket-perks {
-  background: rgba(255, 255, 255, 0.05);
-  border-radius: 14px;
-  padding: 0.95rem 1rem;
-  display: grid;
-  gap: 0.4rem;
-  font-size: 0.83rem;
-  color: #cbd5e1;
-  margin-bottom: 1.35rem;
-}
-
-.ticket-actions {
-  display: grid;
-  gap: 0.6rem;
 }
 
 /* Coverage & Google Card */
@@ -1552,7 +1458,6 @@ html.js-ready [data-reveal].is-visible {
 
   .hero-layout,
   .section-head-split,
-  .studio-layout,
   .coverage-layout,
   .faq-split,
   .contact-layout {
@@ -1570,10 +1475,6 @@ html.js-ready [data-reveal].is-visible {
 
   .ribbon-inner {
     grid-template-columns: repeat(2, 1fr);
-  }
-
-  .dispatch-ticket {
-    position: static;
   }
 }
 
@@ -1716,13 +1617,16 @@ html.js-ready [data-reveal].is-visible {
     scroll-snap-align: start;
   }
 
-  /* Quote Studio Compact 2-Column Mobile Tap Chips */
+  /* Quote Form Compact 2-Column Mobile Tap Chips */
   .studio-configurator,
-  .dispatch-ticket,
   .contact-panel,
   .google-glass-card {
     padding: 1.25rem;
     border-radius: 20px;
+  }
+
+  .studio-submit-buttons {
+    grid-template-columns: 1fr;
   }
 
   .option-cards-grid {
@@ -1743,10 +1647,6 @@ html.js-ready [data-reveal].is-visible {
   .seg-btn {
     font-size: 0.75rem;
     padding: 0.45rem 0.25rem;
-  }
-
-  .ticket-plan-title {
-    font-size: 1.5rem;
   }
 
   .area-pill-grid {
